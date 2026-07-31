@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OmniSearch — every engine, one search</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◎</span>
+      <span class="brand-name">OmniSearch</span>
+    </div>
+
+    <form id="search-form" class="search-form">
+      <input
+        id="query"
+        type="text"
+        name="q"
+        placeholder="Search the web, images, and video across every engine…"
+        autocomplete="off"
+        autofocus
+      />
+      <button type="submit">Search</button>
+    </form>
+
+    <label class="safe-toggle" title="Filters explicit results when on">
+      <input type="checkbox" id="safe-mode" checked />
+      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      <span class="toggle-label">Safe Mode</span>
+    </label>
+  </header>
+
+  <div id="nsfw-banner" class="nsfw-banner hidden">
+    Safe Mode is off — results may include explicit (NSFW) content.
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="web">Web</button>
+    <button class="tab" data-tab="images">Images</button>
+    <button class="tab" data-tab="videos">Videos</button>
+  </nav>
+
+  <main id="app">
+    <p class="empty-state">Search once, get results from every engine — web, images, and video, all in one place.</p>
+  </main>
+
+  <footer class="engine-footer">
+    <span id="engine-status">Loading engines…</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
