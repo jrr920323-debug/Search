@@ -1,4 +1,5 @@
 const { fetchJson } = require("../http");
+const { cleanText } = require("../text");
 
 const API_KEY = process.env.BRAVE_API_KEY;
 
@@ -31,9 +32,9 @@ async function search({ query, safe, category }) {
     // Map it so explicit hits get the same blur treatment as other sources.
     return (data?.web?.results || []).map((item) => ({
       type: "web",
-      title: item.title,
+      title: cleanText(item.title),
       url: item.url,
-      snippet: item.description,
+      snippet: cleanText(item.description),
       source: "Brave",
       nsfw: item.family_friendly === false,
     }));
@@ -48,7 +49,7 @@ async function search({ query, safe, category }) {
   if (category === "images") {
     return (data?.results || []).map((item) => ({
       type: "image",
-      title: item.title,
+      title: cleanText(item.title),
       url: item.url,
       imageUrl: item.thumbnail?.src || item.properties?.url,
       source: "Brave",
@@ -59,7 +60,7 @@ async function search({ query, safe, category }) {
   if (category === "videos") {
     return (data?.results || []).map((item) => ({
       type: "video",
-      title: item.title,
+      title: cleanText(item.title),
       url: item.url,
       thumbnailUrl: item.thumbnail?.src,
       duration: item.video?.duration,

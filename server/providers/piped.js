@@ -1,4 +1,5 @@
 const { fetchJson } = require("../http");
+const { cleanText } = require("../text");
 
 // Piped is an open API frontend for YouTube. It needs no API key, which
 // makes it the fallback that keeps the Videos tab populated on a zero-key
@@ -32,7 +33,7 @@ async function search({ query }) {
 
       return items.slice(0, 15).map((item) => ({
         type: "video",
-        title: item.title,
+        title: cleanText(item.title),
         // Piped returns site-relative watch paths; link to YouTube proper.
         url: `https://www.youtube.com${item.url}`,
         thumbnailUrl: item.thumbnail,

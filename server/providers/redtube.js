@@ -1,4 +1,5 @@
 const { fetchJson } = require("../http");
+const { cleanText } = require("../text");
 
 // Adult video source, via the platform's public webmaster API — a sanctioned,
 // documented JSON endpoint intended for exactly this kind of syndication. No
@@ -25,7 +26,7 @@ async function search({ query, safe }) {
 
   return videos.slice(0, 15).map(({ video }) => ({
     type: "video",
-    title: video.title,
+    title: cleanText(video.title),
     url: video.url,
     thumbnailUrl: video.default_thumb || video.thumb,
     // The API reports duration pre-formatted as "MM:SS", not as a number.
