@@ -34,6 +34,26 @@
 
   <div id="nsfw-banner" class="nsfw-banner hidden">
     Safe Mode is off — results may include explicit (NSFW) content.
+    <button type="button" id="revoke-age" class="revoke-age">Re-enable</button>
+  </div>
+
+  <div id="age-gate" class="age-gate hidden" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
+    <div class="age-gate-panel">
+      <h2 id="age-gate-title">Adult content warning</h2>
+      <p>
+        Turning off Safe Mode allows sexually explicit material to appear in
+        your results, including a dedicated adult video source.
+      </p>
+      <p class="age-gate-confirm">
+        By continuing you confirm that you are at least 18 years old (or the
+        age of majority where you live) and that viewing this material is
+        legal in your jurisdiction.
+      </p>
+      <div class="age-gate-actions">
+        <button type="button" id="age-cancel" class="btn-secondary">Cancel — keep Safe Mode on</button>
+        <button type="button" id="age-confirm" class="btn-danger">I am 18 or older — continue</button>
+      </div>
+    </div>
   </div>
 
   <nav class="tabs">

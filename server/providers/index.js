@@ -2,6 +2,7 @@ const duckduckgo = require("./duckduckgo");
 const wikipedia = require("./wikipedia");
 const openverse = require("./openverse");
 const piped = require("./piped");
+const redtube = require("./redtube");
 const google = require("./google");
 const bing = require("./bing");
 const brave = require("./brave");
@@ -17,6 +18,7 @@ const ALL_PROVIDERS = [
   wikipedia,
   openverse,
   piped,
+  redtube,
   google,
   bing,
   brave,
@@ -37,6 +39,7 @@ function listStatus() {
     name: p.name,
     categories: p.categories,
     requiresKey: p.requiresKey,
+    adultOnly: Boolean(p.adultOnly),
     active: p.isConfigured(),
   }));
 }

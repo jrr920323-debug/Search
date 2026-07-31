@@ -7,18 +7,60 @@ const tabs = document.querySelectorAll(".tab");
 const engineStatus = document.getElementById("engine-status");
 
 const SAFE_MODE_KEY = "omnisearch.safeMode";
+const AGE_OK_KEY = "omnisearch.ageConfirmed";
+const ageGate = document.getElementById("age-gate");
 let activeTab = "web";
 let lastData = null;
 
-// Safe Mode defaults to ON. Only an explicit prior opt-out is remembered.
-safeModeInput.checked = localStorage.getItem(SAFE_MODE_KEY) !== "off";
+function isAgeConfirmed() {
+  return localStorage.getItem(AGE_OK_KEY) === "yes";
+}
+
+// Safe Mode defaults to ON. A prior opt-out is only honored if the age
+// confirmation is also still on record — clearing one must re-gate the other,
+// so revoking consent can never leave explicit results reachable.
+safeModeInput.checked = !(localStorage.getItem(SAFE_MODE_KEY) === "off" && isAgeConfirmed());
 updateNsfwBanner();
 
 safeModeInput.addEventListener("change", () => {
+  // Turning Safe Mode OFF is the gated direction. Turning it back on is
+  // always allowed without friction.
+  if (!safeModeInput.checked && !isAgeConfirmed()) {
+    // Hold the toggle in the safe position until the gate is satisfied, so a
+    // dismissed dialog can never leave adult sources enabled.
+    safeModeInput.checked = true;
+    updateNsfwBanner();
+    ageGate.classList.remove("hidden");
+    return;
+  }
+  applySafeModeChange();
+});
+
+document.getElementById("age-confirm").addEventListener("click", () => {
+  localStorage.setItem(AGE_OK_KEY, "yes");
+  ageGate.classList.add("hidden");
+  safeModeInput.checked = false;
+  applySafeModeChange();
+});
+
+document.getElementById("age-cancel").addEventListener("click", () => {
+  ageGate.classList.add("hidden");
+  safeModeInput.checked = true;
+  applySafeModeChange();
+});
+
+// Lets someone withdraw the age confirmation, which re-arms the gate.
+document.getElementById("revoke-age").addEventListener("click", () => {
+  localStorage.removeItem(AGE_OK_KEY);
+  safeModeInput.checked = true;
+  applySafeModeChange();
+});
+
+function applySafeModeChange() {
   localStorage.setItem(SAFE_MODE_KEY, safeModeInput.checked ? "on" : "off");
   updateNsfwBanner();
   if (input.value.trim()) runSearch(input.value.trim());
-});
+}
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();

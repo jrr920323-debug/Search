@@ -17,6 +17,31 @@ same way their own websites do. Images/videos an engine flags as mature are
 shown blurred with a click-to-reveal when Safe Mode is off, and a banner
 reminds you it's off.
 
+### Adult content and the age gate
+
+One provider (RedTube) is **adult-only**: it returns nothing whatsoever when
+Safe Mode is on, and is the only source whose entire output is gated on the
+toggle. It uses the platform's public webmaster API — a documented JSON
+endpoint intended for syndication — rather than scraping, so there's no
+markup to break and no bot protection to work around. Results link out to
+the source platform rather than being rehosted, which keeps moderation and
+content-provenance responsibility with the platform that staffs for it.
+
+Turning Safe Mode off is gated behind an **18+ confirmation dialog**. The
+toggle is held in the safe position until the gate is satisfied, so
+cancelling or dismissing the dialog can never leave adult sources enabled.
+The confirmation persists across reloads and can be withdrawn with the
+"Re-enable" button in the warning banner, which re-arms the gate. Turning
+Safe Mode back on is never gated.
+
+This is deliberately a client-side gate — it satisfies the "confirm you are
+of age" pattern but it is **not** the "highly effective age assurance"
+required by the UK Online Safety Act, nor the verification mandated by the
+US state laws (Texas HB1181 and roughly twenty similar statutes) that apply
+where adult material is a significant share of a site's content. If you
+deploy this publicly with adult sources enabled, check whether those regimes
+reach you and swap in real verification if so.
+
 **One engine cannot honor the toggle:** Piped (the key-less video source)
 exposes no safesearch parameter, so its results are never filtered either
 way. They're marked `unfiltered` in the API and the UI prints a notice
@@ -63,6 +88,7 @@ rather than silent:
 | Wikipedia | Web | No |
 | Openverse | Images | No |
 | Piped (YouTube) | Videos | No — but no safesearch support |
+| RedTube | Videos | No — **adult only**, silent unless Safe Mode is off |
 | DuckDuckGo | Web | No — but often blocked by anti-bot challenge |
 | Google Programmable Search | Web, Images | Yes (`GOOGLE_API_KEY` + `GOOGLE_CX`) |
 | Bing Search | Web, Images, Videos | Yes (`BING_API_KEY`) |
@@ -78,8 +104,11 @@ shows which engines are currently active (key present) vs. inactive.
 
 Honest accounting of what has actually been run against a live endpoint:
 
-- **Verified working:** Wikipedia, Openverse, Piped — exercised end to end,
-  returning real results through the aggregator and UI.
+- **Verified working:** Wikipedia, Openverse, Piped, RedTube — exercised end
+  to end, returning real results through the aggregator and UI. The adult
+  provider's gating was verified in both directions: silent with Safe Mode
+  on (and on the default no-parameter request), returning flagged, blurred
+  results only with Safe Mode off.
 - **Verified failing (environment-specific):** DuckDuckGo — reached the
   endpoint but received the anti-bot challenge described above.
 - **Wired but inert:** Openverse's `mature` parameter. Identical queries
@@ -94,13 +123,13 @@ Honest accounting of what has actually been run against a live endpoint:
   first time you add a key. They fail isolated — a broken provider surfaces
   in `errors` and never takes down the others.
 
-**What this means for NSFW results:** the toggle is wired to every engine's
-documented safe-search parameter, and the blurring/reveal UI is verified
-working. But none of the key-less engines actually serve explicit content,
-so on a zero-key install turning Safe Mode off will not visibly change much.
-Real NSFW results require one of the keyed general engines (Google, Bing, or
-Brave with safesearch off) — which are exactly the providers still unverified
-above.
+**What this means for NSFW results:** explicit *video* works out of the box
+with no key, via the adult provider described above. Explicit **images** and
+**web** results still do not — the key-less engines for those categories
+(Openverse, Wikipedia) carry no adult content, and Openverse's mature flag
+is inert. For explicit results in those two tabs you need one of the keyed
+general engines (Google, Bing, or Brave with safesearch off), which remain
+unverified above.
 
 ## How it works
 
