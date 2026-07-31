@@ -13,6 +13,16 @@ async function search({ query, safe }) {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
   });
 
+  // This is a scraped HTML endpoint, not an API, so DuckDuckGo may serve an
+  // anti-bot challenge instead of results — especially from datacenter/cloud
+  // IPs. Detect it and fail loudly; otherwise the provider silently reports
+  // "0 results" and looks like the query simply matched nothing.
+  if (html.includes("anomaly.js") || html.includes("anomaly-modal")) {
+    throw new Error(
+      "DuckDuckGo served an anti-bot challenge instead of results (common from cloud/datacenter IPs)"
+    );
+  }
+
   const $ = cheerio.load(html);
   const results = [];
 

@@ -73,16 +73,43 @@ async function runSearch(query) {
 function render() {
   if (!lastData) return;
   const section = lastData[activeTab];
+  const errors = section?.errors || [];
+
   if (!section || !section.results || section.results.length === 0) {
-    app.innerHTML = '<p class="no-results">No results in this category.</p>';
+    // Distinguish "nothing matched" from "every engine failed" — otherwise a
+    // blocked or misconfigured engine looks like an empty result set.
+    const detail = errors.length
+      ? `<div class="engine-errors">${errors
+          .map((e) => `<div><strong>${escapeHtml(e.provider)}</strong>: ${escapeHtml(e.message)}</div>`)
+          .join("")}</div>`
+      : "";
+    const noEngines = (section?.providersQueried || []).length === 0;
+    app.innerHTML = `<p class="no-results">${
+      noEngines
+        ? "No engines are configured for this category — add an API key in .env."
+        : "No results in this category."
+    }</p>${detail}`;
     return;
   }
 
+  const warning = renderUnfilteredNotice(section.results);
+
   if (activeTab === "web") {
-    app.innerHTML = `<div class="web-results">${section.results.map(renderWebResult).join("")}</div>`;
+    app.innerHTML = `${warning}<div class="web-results">${section.results.map(renderWebResult).join("")}</div>`;
   } else {
-    app.innerHTML = `<div class="media-grid">${section.results.map((r) => renderMediaCard(r, activeTab)).join("")}</div>`;
+    app.innerHTML = `${warning}<div class="media-grid">${section.results.map((r) => renderMediaCard(r, activeTab)).join("")}</div>`;
   }
+}
+
+// Some engines expose no safesearch parameter at all. When Safe Mode is on we
+// say so plainly rather than implying every result was filtered.
+function renderUnfilteredNotice(results) {
+  if (!safeModeInput.checked) return "";
+  const sources = [...new Set(results.filter((r) => r.unfiltered).map((r) => r.source))];
+  if (sources.length === 0) return "";
+  return `<div class="unfiltered-notice">Safe Mode is on, but ${escapeHtml(
+    sources.join(", ")
+  )} provides no safe-search filter — those results are unfiltered.</div>`;
 }
 
 function renderWebResult(item) {
@@ -105,7 +132,7 @@ function renderMediaCard(item, kind) {
         ${thumb ? `<img src="${escapeAttr(thumb)}" loading="lazy" alt="${escapeAttr(item.title || "")}" />` : ""}
         ${item.nsfw ? '<span class="nsfw-badge">NSFW</span>' : ""}
         ${isNsfw ? '<span class="nsfw-reveal-hint">Explicit content — click to view</span>' : ""}
-        ${kind === "videos" ? `<span class="play-badge">${item.duration ? formatDuration(item.duration) : "▶"}</span>` : ""}
+        ${kind === "videos" ? `<span class="play-badge${isLive(item.duration) ? " live" : ""}">${formatDuration(item.duration)}</span>` : ""}
       </div>
       <div class="media-info">
         <div class="media-title">${escapeHtml(item.title || "")}</div>
@@ -115,12 +142,23 @@ function renderMediaCard(item, kind) {
   `;
 }
 
+// Piped reports a duration of -1 for live streams.
+function isLive(d) {
+  return Number(d) < 0;
+}
+
 function formatDuration(d) {
+  if (isLive(d)) return "● LIVE";
   const n = Number(d);
-  if (!Number.isFinite(n) || n <= 0) return d;
-  const mins = Math.floor(n / 60);
+  // Bing returns ISO-8601 durations (e.g. "PT4M42S") rather than seconds —
+  // pass through anything that isn't a plain seconds count.
+  if (!Number.isFinite(n) || n <= 0) return d ? String(d) : "▶";
+
+  const hrs = Math.floor(n / 3600);
+  const mins = Math.floor((n % 3600) / 60);
   const secs = Math.floor(n % 60);
-  return `${mins}:${String(secs).padStart(2, "0")}`;
+  const pad = (x) => String(x).padStart(2, "0");
+  return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
 }
 
 function escapeHtml(str = "") {

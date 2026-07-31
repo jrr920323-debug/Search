@@ -207,6 +207,30 @@ main {
   line-height: 1.4;
 }
 
+.unfiltered-notice {
+  background: rgba(255, 176, 32, 0.12);
+  border: 1px solid rgba(255, 176, 32, 0.35);
+  color: #ffc65c;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  margin-bottom: 16px;
+}
+
+.engine-errors {
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--danger);
+  font-size: 0.8rem;
+  text-align: left;
+  background: rgba(255, 92, 122, 0.08);
+  border: 1px solid rgba(255, 92, 122, 0.3);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.engine-errors div + div { margin-top: 6px; }
+
 .media-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -283,6 +307,11 @@ main {
   font-size: 0.7rem;
   padding: 2px 6px;
   border-radius: 4px;
+}
+
+.play-badge.live {
+  background: var(--danger);
+  font-weight: 700;
 }
 
 .media-info {

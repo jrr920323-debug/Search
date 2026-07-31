@@ -17,6 +17,15 @@ same way their own websites do. Images/videos an engine flags as mature are
 shown blurred with a click-to-reveal when Safe Mode is off, and a banner
 reminds you it's off.
 
+**One engine cannot honor the toggle:** Piped (the key-less video source)
+exposes no safesearch parameter, so its results are never filtered either
+way. They're marked `unfiltered` in the API and the UI prints a notice
+naming the source when Safe Mode is on, rather than implying everything on
+screen was filtered. Piped is still included in Safe Mode because YouTube's
+platform policy already prohibits pornography — broadly safe, not
+guaranteed. For a video source that genuinely honors the toggle, add a
+Bing, Brave, or YouTube key.
+
 ## Quick start
 
 ```bash
@@ -27,18 +36,34 @@ npm start
 
 Then open http://localhost:3000.
 
-**Zero configuration required.** DuckDuckGo, Wikipedia, and Openverse work
-with no API key at all, so search works out of the box. Every other engine
-activates automatically the moment you add its key to `.env` — no code
-changes needed.
+**Zero configuration required.** Wikipedia (web), Openverse (images), and
+Piped (videos) need no API key, so all three tabs return results out of the
+box. Every other engine activates automatically the moment you add its key
+to `.env` — no code changes needed.
+
+Two caveats on the key-less engines, both known and both visible in the UI
+rather than silent:
+
+- **DuckDuckGo** has no public API, so this provider scrapes the HTML
+  endpoint. DuckDuckGo frequently answers cloud/datacenter IPs with an
+  anti-bot challenge instead of results — it returned nothing from the
+  environment this was built in. The provider detects the challenge and
+  reports it as an error in the `errors` array instead of pretending the
+  query matched nothing. It may work fine from a residential IP. For
+  reliable general web search, add a Google, Bing, or Brave key.
+- **Piped** runs on volunteer public instances that go up and down. The
+  provider tries a list of them in order and uses the first that responds;
+  if all are down, the Videos tab falls back to whichever keyed engines you
+  have configured.
 
 ## Engines
 
 | Engine | Categories | API key needed? |
 | --- | --- | --- |
-| DuckDuckGo | Web | No |
 | Wikipedia | Web | No |
 | Openverse | Images | No |
+| Piped (YouTube) | Videos | No — but no safesearch support |
+| DuckDuckGo | Web | No — but often blocked by anti-bot challenge |
 | Google Programmable Search | Web, Images | Yes (`GOOGLE_API_KEY` + `GOOGLE_CX`) |
 | Bing Search | Web, Images, Videos | Yes (`BING_API_KEY`) |
 | Brave Search | Web, Images, Videos | Yes (`BRAVE_API_KEY`) |
@@ -48,6 +73,34 @@ changes needed.
 
 See `.env.example` for where to get each key. The footer of the app also
 shows which engines are currently active (key present) vs. inactive.
+
+### Verification status
+
+Honest accounting of what has actually been run against a live endpoint:
+
+- **Verified working:** Wikipedia, Openverse, Piped — exercised end to end,
+  returning real results through the aggregator and UI.
+- **Verified failing (environment-specific):** DuckDuckGo — reached the
+  endpoint but received the anti-bot challenge described above.
+- **Wired but inert:** Openverse's `mature` parameter. Identical queries
+  with `mature=true` and `mature=false` return identical result sets, and
+  no item ever comes back flagged — so on that index the toggle changes
+  nothing in practice. The parameter is still sent correctly; there just
+  appears to be no mature content behind it.
+- **Unverified:** Google, Bing, Brave, Pexels, Pixabay, YouTube. These were
+  written against each API's documented request/response shape but have
+  never been executed with a real key, because none was available. Response
+  shapes drift, so expect that one or two may need a field-mapping fix the
+  first time you add a key. They fail isolated — a broken provider surfaces
+  in `errors` and never takes down the others.
+
+**What this means for NSFW results:** the toggle is wired to every engine's
+documented safe-search parameter, and the blurring/reveal UI is verified
+working. But none of the key-less engines actually serve explicit content,
+so on a zero-key install turning Safe Mode off will not visibly change much.
+Real NSFW results require one of the keyed general engines (Google, Bing, or
+Brave with safesearch off) — which are exactly the providers still unverified
+above.
 
 ## How it works
 

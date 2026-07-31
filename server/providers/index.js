@@ -1,6 +1,7 @@
 const duckduckgo = require("./duckduckgo");
 const wikipedia = require("./wikipedia");
 const openverse = require("./openverse");
+const piped = require("./piped");
 const google = require("./google");
 const bing = require("./bing");
 const brave = require("./brave");
@@ -15,6 +16,7 @@ const ALL_PROVIDERS = [
   duckduckgo,
   wikipedia,
   openverse,
+  piped,
   google,
   bing,
   brave,
