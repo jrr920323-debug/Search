@@ -16,8 +16,10 @@ function interleave(buckets) {
   return out;
 }
 
-async function searchCategory({ query, safe, category }) {
-  const providers = getProviders({ category });
+// `providers` is injectable so tests can exercise the merge/dedupe/isolation
+// logic without touching the network.
+async function searchCategory({ query, safe, category, providers: injected }) {
+  const providers = injected || getProviders({ category });
 
   const settled = await Promise.allSettled(
     providers.map((p) => p.search({ query, safe, category }))

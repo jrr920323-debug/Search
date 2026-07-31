@@ -81,6 +81,42 @@ rather than silent:
   if all are down, the Videos tab falls back to whichever keyed engines you
   have configured.
 
+## Tests
+
+```bash
+npm test
+```
+
+Runs on Node's built-in test runner — no test framework dependency. The
+suite never touches the network: the aggregator takes an injectable provider
+list, and the safety tests replace `global.fetch` with a tripwire that fails
+the test if anything tries to make a request.
+
+The tests that matter most pin the **adult-content contract**: that the
+adult provider returns nothing with Safe Mode on, short-circuits *before*
+reaching the network, stays silent through the aggregator, and flags its
+results `nsfw` so the UI blurs them. Those are the assertions to keep green
+if you refactor anything in this area.
+
+The rest cover merge behavior (round-robin interleaving, URL dedupe
+including trailing-slash/case variants, one failing engine never taking down
+the others) and request validation (missing/over-long query, unknown
+category, rate-limit enforcement).
+
+## Rate limiting
+
+`/api/search` fans out to every configured engine, so a single request spends
+third-party quota across several APIs. It is limited separately and more
+tightly than the metadata routes — 30 searches per IP per minute by default,
+with all `/api/` traffic capped at 300 per 15 minutes. Static assets are not
+limited. Both limits are configurable via `.env`.
+
+If you run behind a reverse proxy, set `TRUST_PROXY` to the number of proxies
+in front of the app, otherwise every request appears to come from the proxy
+and the limiter treats the whole internet as one client. Do not set it higher
+than your real proxy count — an inflated value lets clients spoof
+`X-Forwarded-For` and walk past the limiter.
+
 ## Engines
 
 | Engine | Categories | API key needed? |
