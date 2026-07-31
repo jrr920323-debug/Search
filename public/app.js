@@ -134,7 +134,7 @@ function render() {
     return;
   }
 
-  const warning = renderUnfilteredNotice(section.results);
+  const warning = renderUnfilteredNotice(section.results) + renderUnratedNotice(section.results);
 
   if (activeTab === "web") {
     app.innerHTML = `${warning}<div class="web-results">${section.results.map(renderWebResult).join("")}</div>`;
@@ -152,6 +152,20 @@ function renderUnfilteredNotice(results) {
   return `<div class="unfiltered-notice">Safe Mode is on, but ${escapeHtml(
     sources.join(", ")
   )} provides no safe-search filter — those results are unfiltered.</div>`;
+}
+
+// Distinct from the notice above: these sources *did* honor the safe-search
+// request, but return no per-result maturity label, so nothing from them can
+// be selectively blurred. Only relevant once Safe Mode is off.
+function renderUnratedNotice(results) {
+  if (safeModeInput.checked) return "";
+  const sources = [...new Set(results.filter((r) => r.unrated).map((r) => r.source))];
+  if (sources.length === 0) return "";
+  return `<div class="unfiltered-notice">${escapeHtml(
+    sources.join(", ")
+  )} labels no individual result as explicit, so media from ${
+    sources.length > 1 ? "those sources" : "that source"
+  } is shown unblurred.</div>`;
 }
 
 function renderWebResult(item) {

@@ -42,6 +42,21 @@ where adult material is a significant share of a site's content. If you
 deploy this publicly with adult sources enabled, check whether those regimes
 reach you and swap in real verification if so.
 
+### Unrated media results
+
+Brave honors the safesearch parameter on every category, but only its **web**
+results carry a per-result `family_friendly` label. Its image and video
+endpoints return no maturity field at all, so with Safe Mode off there is no
+way to tell which individual media results are explicit.
+
+Rather than guess — blanket-blurring would hide innocuous results, and
+blanket-clearing would silently unblur explicit ones — those results are
+marked `unrated` and the UI states plainly that media from that source is
+shown unblurred. This means the blur behaviour is deliberately inconsistent
+by source: the adult provider's results always blur because it knows they're
+adult, Brave's web results blur when `family_friendly` is false, and Brave's
+media results never blur because nothing tells us which ones should.
+
 **One engine cannot honor the toggle:** Piped (the key-less video source)
 exposes no safesearch parameter, so its results are never filtered either
 way. They're marked `unfiltered` in the API and the UI prints a notice
@@ -152,20 +167,26 @@ Honest accounting of what has actually been run against a live endpoint:
   no item ever comes back flagged — so on that index the toggle changes
   nothing in practice. The parameter is still sent correctly; there just
   appears to be no mature content behind it.
-- **Unverified:** Google, Bing, Brave, Pexels, Pixabay, YouTube. These were
+- **Verified working (keyed):** Brave — exercised live across all three
+  categories with a real key, including safesearch on and off. Its
+  `family_friendly` field is mapped onto the `nsfw` flag for web results and
+  is accurate in practice, correctly separating adult sites from articles
+  *about* adult topics. Its image and video endpoints expose no equivalent
+  field (see below).
+- **Unverified:** Google, Bing, Pexels, Pixabay, YouTube. These were
   written against each API's documented request/response shape but have
   never been executed with a real key, because none was available. Response
   shapes drift, so expect that one or two may need a field-mapping fix the
   first time you add a key. They fail isolated — a broken provider surfaces
   in `errors` and never takes down the others.
 
-**What this means for NSFW results:** explicit *video* works out of the box
-with no key, via the adult provider described above. Explicit **images** and
-**web** results still do not — the key-less engines for those categories
-(Openverse, Wikipedia) carry no adult content, and Openverse's mature flag
-is inert. For explicit results in those two tabs you need one of the keyed
-general engines (Google, Bing, or Brave with safesearch off), which remain
-unverified above.
+**What this means for NSFW results:** all three tabs now work. Explicit
+*video* works with no key at all via the adult provider; explicit *web* and
+*images* work once a Brave key is present, verified live in both directions
+— strict returns nothing for an explicit query, off returns adult results.
+Without a Brave (or Google/Bing) key, the web and images tabs stay
+effectively safe regardless of the toggle, because the key-less engines for
+those categories carry no adult content.
 
 ## How it works
 

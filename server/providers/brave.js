@@ -26,15 +26,25 @@ async function search({ query, safe, category }) {
   });
 
   if (category === "web") {
+    // Brave labels each web result with `family_friendly`, and it is accurate
+    // enough to distinguish adult sites from articles *about* adult topics.
+    // Map it so explicit hits get the same blur treatment as other sources.
     return (data?.web?.results || []).map((item) => ({
       type: "web",
       title: item.title,
       url: item.url,
       snippet: item.description,
       source: "Brave",
+      nsfw: item.family_friendly === false,
     }));
   }
 
+  // Brave's image and video endpoints honor `safesearch` on the request but,
+  // unlike web, return no per-result maturity field. So with Safe Mode off we
+  // genuinely cannot tell which individual results are explicit. Rather than
+  // guess — blanket-blurring would hide innocuous results, blanket-clearing
+  // would silently unblur explicit ones — results are marked `unrated` and the
+  // UI says plainly that this source's media carries no maturity label.
   if (category === "images") {
     return (data?.results || []).map((item) => ({
       type: "image",
@@ -42,6 +52,7 @@ async function search({ query, safe, category }) {
       url: item.url,
       imageUrl: item.thumbnail?.src || item.properties?.url,
       source: "Brave",
+      unrated: !safe,
     }));
   }
 
@@ -53,6 +64,7 @@ async function search({ query, safe, category }) {
       thumbnailUrl: item.thumbnail?.src,
       duration: item.video?.duration,
       source: "Brave",
+      unrated: !safe,
     }));
   }
 
